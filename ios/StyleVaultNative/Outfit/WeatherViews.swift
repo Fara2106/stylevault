@@ -70,7 +70,7 @@ struct WeatherCard: View {
                 .foregroundStyle(Palette.muted)
                 WeatherCredit()
                 if stale, let fetchedAt {
-                    Text("weather.staleNotice \(fetchedAt.formatted(date: .abbreviated, time: .shortened))")
+                    Text("weather.staleNotice \(DayText.moment(fetchedAt))")
                         .font(.caption)
                         .foregroundStyle(Palette.muted)
                 }

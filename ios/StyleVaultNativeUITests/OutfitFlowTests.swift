@@ -106,6 +106,30 @@ final class OutfitFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Nessun outfit salvato"].waitForExistence(timeout: 5))
     }
 
+    /// Con il calendario islamico nel telefono la griglia resta gregoriana: titolo e giorni devono dire lo stesso.
+    func testConUnAltroCalendarioNelTelefonoIGiorniCorrispondono() {
+        let app = launch(language: "it", extra: seeded + ["-AppleLocale", "it_IT@calendar=islamic"])
+        openOutfit(app)
+        tab(app, "Calendario").tap()
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.locale = Locale(identifier: "it_IT")
+        let now = Date()
+        let parts = gregorian.dateComponents([.year, .month, .day], from: now)
+        var month = Date.FormatStyle.dateTime.month(.wide).year()
+        month.calendar = gregorian
+        month.locale = gregorian.locale ?? .current
+        var day = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        day.calendar = gregorian
+        day.locale = gregorian.locale ?? .current
+        let title = app.descendants(matching: .any)["calendar-month"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.label, now.formatted(month))
+        let iso = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        let today = app.buttons["calendar-day-\(iso)"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        XCTAssertEqual(today.label, now.formatted(day))
+    }
+
     func testPianificaUnGiornoFuturoESegnaIndossato() {
         let app = launch(language: "it", extra: seeded)
         openOutfit(app)

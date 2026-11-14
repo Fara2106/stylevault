@@ -24,6 +24,7 @@ struct OutfitView: View {
     @State private var tryOn: TryOnSelection?
     @AppStorage(TemperatureText.storageKey) private var temperatureUnit = "auto"
 
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "outfit")
 
     private var today: String { CalendarMath.iso(.now) }
@@ -89,6 +90,7 @@ struct OutfitView: View {
                 .tint(Palette.ink)
             }
             .sheet(item: $tryOn) { selection in AvatarView(garments: selection) }
+            .saveFailedAlert($saveFailed)
             .alert("native.outfit.position.title", isPresented: $isPositionAsked) {
                 Button("common.cancel", role: .cancel) {}
                 Button("native.outfit.position.continue") { model.chooseMyPosition() }
@@ -332,22 +334,18 @@ struct OutfitView: View {
     private func ids(of outfit: GeneratedOutfit) -> [UUID] { outfit.pieces.compactMap { UUID(uuidString: $0.id) } }
 
     private func save(_ outfit: GeneratedOutfit) {
-        do {
+        saveFailed = !Saving.attempt(context, logger, "Outfit non salvato") {
             try OutfitStore.save(itemIDs: ids(of: outfit), occasion: model.occasion, score: outfit.score, in: context)
             model.markSaved(outfit)
-        } catch {
-            logger.error("Outfit non salvato: \(error)")
         }
     }
 
     private func wear(_ outfit: GeneratedOutfit) {
         // Il giorno scelto, non quello della previsione: un luogo lontano può essere già a domani.
         let day = DayText.adding(model.dayIndex, to: today)
-        do {
+        saveFailed = !Saving.attempt(context, logger, "Outfit non registrato") {
             try OutfitStore.log(itemIDs: ids(of: outfit), outfitID: nil, day: day, today: today, in: context)
             model.markWorn(outfit, day: day)
-        } catch {
-            logger.error("Outfit non registrato: \(error)")
         }
     }
 }
@@ -370,6 +368,7 @@ struct SavedOutfitsView: View {
     @Query(sort: \Outfit.createdAt, order: .reverse) private var outfits: [Outfit]
     @Query private var items: [Item]
 
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "outfit")
 
     var body: some View {
@@ -379,17 +378,15 @@ struct SavedOutfitsView: View {
                     .listRowBackground(Palette.surface)
             }
             .onDelete { offsets in
-                for index in offsets {
-                    do {
-                        try OutfitStore.delete(outfits[index], in: context)
-                    } catch {
-                        logger.error("Outfit non cancellato: \(error)")
-                    }
+                let chosen = offsets.map { outfits[$0] }
+                saveFailed = !Saving.attempt(context, logger, "Outfit non cancellato") {
+                    for outfit in chosen { try OutfitStore.delete(outfit, in: context) }
                 }
             }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
+        .saveFailedAlert($saveFailed)
         .navigationTitle(Text("native.outfit.saved.title"))
         .navigationBarTitleDisplayMode(.inline)
         .overlay {

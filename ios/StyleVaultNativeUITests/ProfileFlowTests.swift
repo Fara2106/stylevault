@@ -151,10 +151,13 @@ final class ProfileFlowTests: XCTestCase {
         let picker = reach(app, app.segmentedControls["theme-picker"])
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.buttons.element(boundBy: 1).tap()
+        // «Accedi» sta sopra il tema: se per arrivare al tema la lista è scesa, si risale.
         let login = app.buttons["account-login"]
+        _ = login.waitForExistence(timeout: 3)
+        for _ in 0..<6 where !(login.exists && login.isHittable) { app.swipeDown(velocity: .slow) }
         XCTAssertTrue(login.waitForExistence(timeout: 5))
         login.tap()
-        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        XCTAssertTrue(skip.waitForExistence(timeout: 10))
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         XCTAssertTrue(isDark(at: CGVector(dx: 0.5, dy: 0.95), in: app))
     }

@@ -316,6 +316,24 @@ import XCTest
         XCTAssertEqual(item.sourceURL?.count, DataImporter.linkLimit)
     }
 
+    /// Il modulo rifiuta un prezzo negativo: se entrasse dal file, «Modifica» non salverebbe più quel capo.
+    func testUnPrezzoCheIlModuloRifiuterebbeNonEntra() async throws {
+        func priced(_ id: String, _ price: Double) -> ExportGarment {
+            ExportGarment(id: id, name: "Capo", category: "tops", subcategory: nil, brand: nil, size: nil, colors: [],
+                          season: "all", occasion: "casual", warmthLevel: 2, sourceURL: nil, price: price,
+                          favorite: false, createdAt: .now, photoFront: nil, photoBack: nil, cutout: nil)
+        }
+        var bundle = ExportBundle()
+        bundle.items = [priced("negativo", -5), priced("buono", 12.5)]
+        bundle.wishlist = [priced("desiderio", -1)]
+        let target = try context()
+        _ = try await DataImporter.apply(try archive(bundle), to: target)
+        let prices = Dictionary(uniqueKeysWithValues: try target.fetch(FetchDescriptor<Item>()).map { ($0.id, $0.price) })
+        XCTAssertEqual(prices[DataImporter.stableID("negativo")], .some(nil))
+        XCTAssertEqual(prices[DataImporter.stableID("buono")], 12.5)
+        XCTAssertNil(try XCTUnwrap(try target.fetch(FetchDescriptor<WishlistItem>()).first).price)
+    }
+
     func testLoStessoIdRipetutoNelFileNonCreaDueRecord() async throws {
         var bundle = ExportBundle()
         bundle.items = [garment("capo"), garment("capo")]

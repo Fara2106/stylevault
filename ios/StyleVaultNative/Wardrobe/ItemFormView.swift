@@ -33,6 +33,7 @@ struct ItemFormView: View {
     @State private var errorScrolls = 0
     @FocusState private var bottomField: BottomField?
 
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "wardrobe")
     private static let keyboardRoom: CGFloat = 320
 
@@ -85,6 +86,7 @@ struct ItemFormView: View {
         .interactiveDismissDisabled(model.isDirty)
         // L'accento sui tasti dei messaggi non arriva a 4,5:1.
         .tint(Palette.ink)
+        .saveFailedAlert($saveFailed)
         .alert("native.form.discard.title", isPresented: $isDiscardAsked) {
             Button("native.form.discard.keep", role: .cancel) {}
             Button("native.form.discard.confirm", role: .destructive) { dismiss() }
@@ -329,12 +331,10 @@ struct ItemFormView: View {
             model.selectCategory(id)
             return
         }
-        do {
+        saveFailed = !Saving.attempt(context, logger, "Categoria non salvata") {
             if let category = try CustomCategoryStore.add(name: newCategoryName, in: context) {
                 model.selectCategory(category.id)
             }
-        } catch {
-            logger.error("Categoria non salvata: \(error)")
         }
     }
 
@@ -502,7 +502,7 @@ struct ItemFormView: View {
             errorScrolls += 1
             return
         }
-        do {
+        let saved = Saving.attempt(context, logger, "Salvataggio del capo non riuscito") {
             switch mode {
             case .edit(let item):
                 let photoChanged = try WardrobeStore.update(item, with: values, in: context)
@@ -515,9 +515,8 @@ struct ItemFormView: View {
                     if values.photoFront != nil { cutoutWorker.enqueue(item.id) }
                 }
             }
-            dismiss()
-        } catch {
-            logger.error("Salvataggio del capo non riuscito: \(error)")
         }
+        // Se non è salvato il modulo resta aperto con tutto ciò che si è scritto.
+        if saved { dismiss() } else { saveFailed = true }
     }
 }

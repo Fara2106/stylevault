@@ -218,6 +218,8 @@ struct ImportSummary: Equatable {
             return data
         }
         func warmth(_ level: Int) -> Int { min(5, max(1, level)) }
+        // Come nel modulo: un prezzo negativo non si potrebbe più salvare con «Modifica».
+        func price(_ value: Double?) -> Double? { value.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } }
 
         var knownCategories = Set(try context.fetch(FetchDescriptor<CustomCategory>()).map(\.id))
         for category in bundle.customCategories where knownCategories.insert(category.id).inserted {
@@ -260,7 +262,7 @@ struct ImportSummary: Equatable {
                     item.occasion = clipped(garment.occasion)
                     item.warmthLevel = warmth(garment.warmthLevel)
                     item.sourceURL = clipped(garment.sourceURL, to: linkLimit)
-                    item.price = garment.price
+                    item.price = price(garment.price)
                     item.favorite = garment.favorite ?? false
                     item.createdAt = garment.createdAt
                     item.photoFront = photo(garment.photoFront)
@@ -302,7 +304,7 @@ struct ImportSummary: Equatable {
                     item.occasion = clipped(garment.occasion)
                     item.warmthLevel = warmth(garment.warmthLevel)
                     item.sourceURL = clipped(garment.sourceURL, to: linkLimit)
-                    item.price = garment.price
+                    item.price = price(garment.price)
                     item.createdAt = garment.createdAt
                     item.photoFront = photo(garment.photoFront)
                     item.photoBack = photo(garment.photoBack)

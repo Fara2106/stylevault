@@ -3,6 +3,23 @@
 > File di ripartenza: se apri una nuova chat, leggi questo file per riprendere il lavoro
 > esattamente da dove eravamo. Va aggiornato a ogni avanzamento significativo.
 
+## Novità 2026-11-14 — Build 1.0 (13) per TestFlight, giro 22 interrotto
+
+Richiesta di Lorenzo: «Poi caricala su TestFlight», poi «Sono con Mary e gliela faccio provare almeno». Il giro 22 è stato
+fermato a metà per fare subito la build (script `build13.sh`, `controlla13.sh`, `upload13.sh` in `.superpowers/sdd/rc/`).
+Dentro la 13 ci sono le correzioni dei due audit del 12/11 e quelle della quinta tornata (date gregoriane, prezzo importato,
+inglese come lingua di riserva, avviso «Non salvato»).
+- Giro 22, eseguito (Mac riavviato due volte, carico fino a 450 per le sessioni di altre app): pacchetti Core, FashnKit e
+  script verdi; iPhone 18 Pro giro chiaro (rifatto da solo), scuro, inglese, testo grande e testo grande in inglese,
+  contrasto in scuro, versione realistica nelle quattro varianti, utente distratto, prove in più (audit chiaro e scuro,
+  interruzioni). iPad suite intera 63 su 63. SE iOS 27: punti delicati dello schermo piccolo a posto; suite 60 su 63, i tre
+  falliti sono due tempi scaduti e il test del login.
+- Corretto nei test (l'app no): `testIlLoginSegueIlTemaScelto` falliva sempre perché, scesa la lista per arrivare al tema,
+  «Accedi» era fuori schermo; ora risale. Il giro temporaneo ritocca la categoria se il tocco va perso sotto carico (iPad
+  verticale e giro chiaro si erano fermati lì, con «Scegli una categoria» in rosso).
+- **Non verificato nel giro 22:** Duo, i giri sui due SE (scaduti sotto carico), iPad verticale (tocco perso) e
+  orizzontale, testo al massimo (AX5), suite su iOS 18.2, regioni e testi lunghi. Da rifare con `round-22d.sh` più iPad.
+
 ## Novità 2026-11-06 (notte) — Bozza completa per Mary
 
 Richiesta di Lorenzo: finire tutte le schermate nella notte e mandarla a Mary. Fatto sul ramo `feat/app-nativa`, nessun push.
@@ -178,12 +195,38 @@ non sono nella build 12**: entrano dalla prossima build.
   (`add-sheet`, serve ai test); con VoiceOver vero non l'ho provato. Su iOS 18 le icone delle tab non scelte sono grigie (stile
   di sistema). Con iPhone SE e testo molto grande il titolo «Segnala un problema o un'idea» nella barra è troncato.
 
+**Quinta tornata (13/11, dopo la PR), richiesta «mi fai altri test»**
+Il giro 21 si era fermato due volte per i riavvii del Mac (alle 10:53 uno spegnimento normale, non un crash); l'ho fermato io
+quando ho iniziato a correggere: si rifà da zero come giro 22. Prove nuove su impostazioni del telefono e casi da utente:
+- *Calendario del telefono non gregoriano* (islamico, ebraico, persiano): il 6 novembre si leggeva «ven 27» / «ven 26» /
+  «ven 15» e sopra la griglia di novembre «Jumada I 1448 AH». **Corretto**: `DayText` (giorni, titolo del mese, e il nuovo
+  `moment` per l'avviso del meteo vecchio) formatta sempre con il calendario gregoriano, con lingua e formato del telefono.
+  Test `DayTextTests` (4) e `OutfitFlowTests/testConUnAltroCalendarioNelTelefonoIGiorniCorrispondono`.
+- *Prezzo negativo da un file importato*: entrava così com'era e poi «Modifica» non salvava più quel capo. **Corretto**:
+  l'importazione tiene solo prezzi finiti e non negativi, come il modulo (`DataTransferTests`, 1 test nuovo).
+- *Telefono in una lingua che l'app non ha*: con il solo tedesco schede in italiano e date in inglese con formato tedesco
+  («Sunday, 1. November»); anche l'Armocromia avrebbe scelto l'inglese. **Corretto** in `project.yml`:
+  `CFBundleDevelopmentRegion: en`, così chi non ha né italiano né inglese vede tutto in inglese (con «de, it» resta tutto in
+  italiano). Il catalogo dei testi resta con l'italiano come lingua sorgente. Scelta mia, reversibile con una riga.
+  Test `LanguageFlowTests` (2).
+- *Salvataggi che non riescono* (telefono pieno): una decina di punti scrivevano solo nel registro, l'utente toccava «Salva» e
+  non succedeva nulla. **Corretto**: `Saving.attempt` (in `App/Saving.swift`) annulla le modifiche a metà e la schermata mostra
+  «Non salvato» (`saveFailedAlert`), nel modulo del capo, desideri, preferiti, categorie, dettaglio, Outfit, outfit salvati,
+  Calendario; il modulo resta aperto con quello che si è scritto. Nei test l'argomento `-SVFailSaves` (solo DEBUG) fa fallire
+  ogni salvataggio: `WardrobeFlowTests/testSeIlSalvataggioNonRiesceLoDiceENonPerdeNulla`. Foto del corpo: l'avviso c'era, ora
+  annulla anche le modifiche.
+- Controllato, già a posto: doppio tocco su «Salva» nel modulo (capo e desiderio: un record solo, prova temporanea), su «Salva
+  outfit» (si spegne) e sul Calendario (`OutfitStore.log` non raddoppia); prezzo con virgola o punto; valuta sempre in euro
+  (scelta); fuso orario; link `svnativa://` (solo login, già nell'audit); importazione interrotta a metà (rifarla non crea
+  doppioni). iPhone solo verticale, iPad anche orizzontale (nel giro dell'iPad).
+
 **Verificato / non verificato (13/11, al momento del commit e della PR, chiesti da Lorenzo con «Create PR»)**
 - Verificato sul codice definitivo: pacchetto Core (226 test) e FashnKit (19), test dello script; test mirati dell'app su
   importatore, storico degli outfit, versione realistica, recupero dell'errore di Apple e sui test dell'interfaccia sistemati per
   lo schermo piccolo (14 su 14). Prima delle ultime correzioni (parole spezzate, codice di Apple, prezzo su iOS 18): giro 20
   intero su iPhone 18 Pro (chiaro, scuro, inglese, realistica, distratto, testo molto grande e al massimo, contrasto, prove in
   più), iPad (suite 59 su 59, verticale e orizzontale), Duo e iPhone SE con iOS 27 (34 schermate).
+- (14/11) Il giro 22 sostituisce il 21: esito in cima al file, sezione della build 13.
 - **Non ancora verificato:** il giro 21 completo da zero sul codice di questo commit era in corso quando è stata aperta la PR
   (`round-21.sh` e `round-21b.sh`); un giro intero pulito su iOS 18.2 non c'è (vedi la chiusura dentro `XCTAutomationSupport`);
   niente provato su un dispositivo vero; lo script di esportazione mai eseguito su Supabase; le 13 piste «da verificare» del

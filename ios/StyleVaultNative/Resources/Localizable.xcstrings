@@ -7131,6 +7131,40 @@
         }
       }
     },
+    "native.saveFailed.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La modifica non è stata salvata. Controlla che sul telefono ci sia spazio libero e riprova."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your change wasn't saved. Check that your phone has free space and try again."
+          }
+        }
+      }
+    },
+    "native.saveFailed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non salvato"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not saved"
+          }
+        }
+      }
+    },
     "native.sync.off": {
       "extractionState": "manual",
       "localizations": {

@@ -76,13 +76,16 @@ targets:
         NSLocationDefaultAccuracyReduced: true
         CFBundleDisplayName: Style Vault
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "12"
+        CFBundleVersion: "13"
         SupabaseURL: $(SUPABASE_URL)
         SupabaseKey: $(SUPABASE_KEY)
         CFBundleURLTypes:
           - CFBundleURLName: it.faraoni.stylevault.nativa
             CFBundleURLSchemes: [svnativa]
         CFBundleLocalizations: [it, en]
+        # Un telefono in una lingua che l'app non ha (tedesco, francese…) vede l'inglese: è la stessa lingua che
+        # il sistema sceglie per date ed elenchi. Con l'italiano qui, schede in italiano e date in inglese.
+        CFBundleDevelopmentRegion: en
         UILaunchScreen: {}
         UIBackgroundModes: [remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

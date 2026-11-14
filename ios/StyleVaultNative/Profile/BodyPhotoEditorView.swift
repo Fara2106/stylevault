@@ -153,6 +153,7 @@ struct BodyPhotoEditorView: View {
             forgetCutouts()
             dismiss()
         } catch {
+            context.rollback()
             logger.error("Foto del corpo non salvata: \(error)")
             errorKey = "native.body.saveError"
         }
@@ -164,6 +165,7 @@ struct BodyPhotoEditorView: View {
             forgetCutouts()
             reset()
         } catch {
+            context.rollback()
             logger.error("Foto del corpo non cancellata: \(error)")
             errorKey = "native.body.saveError"
         }

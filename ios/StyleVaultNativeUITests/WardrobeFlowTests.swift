@@ -198,6 +198,33 @@ final class WardrobeFlowTests: XCTestCase {
         return XCTWaiter().wait(for: [p], timeout: 5) == .completed
     }
 
+    /// Telefono pieno o archivio che non scrive: si avvisa, e il modulo resta aperto con quello che si è scritto.
+    func testSeIlSalvataggioNonRiesceLoDiceENonPerdeNulla() {
+        let app = launch(language: "it", extra: ["-SVFailSaves"])
+        let sheet = openForm(app)
+        let field = app.textFields["item-name"]
+        scroll(app, to: field)
+        field.tap()
+        field.typeText("Giacca")
+        waitForKeyboard(app, around: field)
+        let chip = app.buttons["category-outerwear"]
+        scroll(app, to: chip)
+        chip.tap()
+        let save = app.buttons["item-save"]
+        scroll(app, to: save)
+        save.tap()
+        let alert = app.alerts["Non salvato"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Chiudi"].tap()
+        XCTAssertTrue(sheet.exists, "il modulo resta aperto")
+        XCTAssertEqual(app.textFields["item-name"].value as? String, "Giacca")
+        app.buttons["item-close"].tap()
+        let discard = app.alerts.buttons["Scarta"]
+        XCTAssertTrue(discard.waitForExistence(timeout: 3))
+        discard.tap()
+        XCTAssertTrue(anyText(app, "Il tuo guardaroba è vuoto").waitForExistence(timeout: 5), "niente capo a metà")
+    }
+
     func testGiroCompleto() {
         let app = launch(language: "it")
         XCTAssertTrue(anyText(app, "Il tuo guardaroba è vuoto").waitForExistence(timeout: 5))

@@ -24,6 +24,7 @@ struct CalendarView: View {
     @State private var removing: CalendarEntry?
     @AppStorage(TemperatureText.storageKey) private var temperatureUnit = "auto"
 
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "calendar")
 
     private var today: String { CalendarMath.iso(.now) }
@@ -53,6 +54,7 @@ struct CalendarView: View {
             .background(Palette.bg)
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $tryOn) { selection in AvatarView(garments: selection) }
+            .saveFailedAlert($saveFailed)
             .alert("native.calendar.removeTitle", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
                 Button("common.cancel", role: .cancel) { removing = nil }
                 Button("calendar.removeEntry", role: .destructive) {
@@ -74,8 +76,7 @@ struct CalendarView: View {
     // MARK: Mese
 
     private var monthTitle: String {
-        let date = CalendarMath.local.date(from: DateComponents(year: year, month: month, day: 1)) ?? .now
-        return date.formatted(.dateTime.month(.wide).year())
+        DayText.month(year: year, month: month)
     }
 
     /// Le iniziali dei giorni, dal lunedì.
@@ -269,11 +270,7 @@ struct CalendarView: View {
     }
 
     private func perform(_ action: () throws -> Void) {
-        do {
-            try action()
-        } catch {
-            logger.error("Calendario non aggiornato: \(error)")
-        }
+        saveFailed = !Saving.attempt(context, logger, "Calendario non aggiornato", action)
     }
 }
 

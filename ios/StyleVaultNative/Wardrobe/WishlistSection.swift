@@ -12,9 +12,14 @@ struct WishlistSection: View {
     @Environment(CutoutWorker.self) private var cutoutWorker
     @Query(sort: \WishlistItem.createdAt) private var wishes: [WishlistItem]
 
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "wardrobe")
 
     var body: some View {
+        content.saveFailedAlert($saveFailed)
+    }
+
+    @ViewBuilder private var content: some View {
         if wishes.isEmpty {
             VStack(spacing: 12) {
                 Text("wishlist.emptyState").font(.headline).foregroundStyle(Palette.ink)
@@ -74,19 +79,15 @@ struct WishlistSection: View {
     }
 
     private func buy(_ wish: WishlistItem) {
-        do {
+        saveFailed = !Saving.attempt(context, logger, "Spostamento nel guardaroba non riuscito") {
             let item = try WardrobeStore.moveToWardrobe(wish, in: context)
             if item.photoFront != nil { cutoutWorker.enqueue(item.id) }
-        } catch {
-            logger.error("Spostamento nel guardaroba non riuscito: \(error)")
         }
     }
 
     private func remove(_ wish: WishlistItem) {
-        do {
+        saveFailed = !Saving.attempt(context, logger, "Cancellazione del desiderio non riuscita") {
             try WardrobeStore.delete(wish, in: context)
-        } catch {
-            logger.error("Cancellazione del desiderio non riuscita: \(error)")
         }
     }
 }

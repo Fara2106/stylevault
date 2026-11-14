@@ -16,6 +16,7 @@ struct ItemDetailView: View {
     @State private var isEditing = false
     @State private var isDeleteAsked = false
 
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "wardrobe")
 
     init(itemID: UUID) {
@@ -59,6 +60,7 @@ struct ItemDetailView: View {
             ItemFormView(mode: .edit(item))
         }
         .sheet(item: $tryOn) { selection in AvatarView(garments: selection) }
+        .saveFailedAlert($saveFailed)
         .alert("itemDetail.deleteItem", isPresented: $isDeleteAsked) {
             Button("common.cancel", role: .cancel) {}
             Button("common.delete", role: .destructive) { delete(item) }
@@ -199,10 +201,6 @@ struct ItemDetailView: View {
     }
 
     private func perform(_ action: () throws -> Void) {
-        do {
-            try action()
-        } catch {
-            logger.error("Modifica del capo non salvata: \(error)")
-        }
+        saveFailed = !Saving.attempt(context, logger, "Modifica del capo non salvata", action)
     }
 }

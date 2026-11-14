@@ -33,6 +33,7 @@ struct WardrobeView: View {
     @FocusState private var isSearching: Bool
 
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var saveFailed = false
     private let logger = Logger(subsystem: "it.faraoni.stylevault.nativa", category: "wardrobe")
 
     private var filtered: [Item] {
@@ -57,6 +58,7 @@ struct WardrobeView: View {
             // Su iPad le tab stanno nella fascia della barra: nasconderla fa salire la pagina sotto di loro
             // quando si torna dal dettaglio.
             .toolbar(sizeClass == .regular ? .automatic : .hidden, for: .navigationBar)
+            .saveFailedAlert($saveFailed)
             .alert("native.category.inUse", isPresented: $isCategoryInUse) {
                 Button("common.close", role: .cancel) {}
             }
@@ -67,14 +69,12 @@ struct WardrobeView: View {
 
     private func deleteCategory(_ choice: CategoryChoice) {
         guard let category = customCategories.first(where: { $0.id == choice.id }) else { return }
-        do {
+        saveFailed = !Saving.attempt(context, logger, "Cancellazione della categoria non riuscita") {
             if try CustomCategoryStore.delete(category, in: context) {
                 if filter.category == choice.id { filter.category = nil }
             } else {
                 isCategoryInUse = true
             }
-        } catch {
-            logger.error("Cancellazione della categoria non riuscita: \(error)")
         }
     }
 
@@ -168,10 +168,8 @@ struct WardrobeView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("item-card")
             FavoriteButton(isFavorite: item.favorite, id: "item-card-favorite", onPhoto: true) {
-                do {
+                saveFailed = !Saving.attempt(context, logger, "Preferito non salvato") {
                     try WardrobeStore.toggleFavorite(item, in: context)
-                } catch {
-                    logger.error("Preferito non salvato: \(error)")
                 }
             }
         }
