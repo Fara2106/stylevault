@@ -7,6 +7,10 @@
 
 Richiesta di Lorenzo: «Poi caricala su TestFlight», poi «Sono con Mary e gliela faccio provare almeno». Il giro 22 è stato
 fermato a metà per fare subito la build (script `build13.sh`, `controlla13.sh`, `upload13.sh` in `.superpowers/sdd/rc/`).
+**Caricata il 14/11 alle 16:19** («Upload succeeded»), dal commit `e0855e1`. IPA controllata: 1.0 (13), 679 MB, lingua di
+riserva `en`, Apple Distribution, CloudKit e push in Production, WeatherKit, `get-task-allow` falso, modello identico al
+sorgente, nessuna copia numerata, nessun `-SV` nel binario, niente Open-Meteo né eccezioni ATS, PrivacyInfo, «Non salvato» in
+it ed en. Stato in TestFlight (elaborazione, gruppo «Lorenzo e Marianna») non ancora riletto.
 Dentro la 13 ci sono le correzioni dei due audit del 12/11 e quelle della quinta tornata (date gregoriane, prezzo importato,
 inglese come lingua di riserva, avviso «Non salvato»).
 - Giro 22, eseguito (Mac riavviato due volte, carico fino a 450 per le sessioni di altre app): pacchetti Core, FashnKit e
