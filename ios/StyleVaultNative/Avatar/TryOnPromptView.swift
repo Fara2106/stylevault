@@ -82,7 +82,7 @@ struct TryOnPromptView: View {
                     .accessibilityIdentifier("prompt-share")
                 Text("native.prompt.shareHint").font(.footnote).foregroundStyle(Palette.muted)
             }
-            AdaptiveRow {
+            AccessibleRow(alignment: .center) {
                 link("tryon.promptOpenChatgpt", "https://chatgpt.com/")
                 link("tryon.promptOpenGemini", "https://gemini.google.com/")
             }

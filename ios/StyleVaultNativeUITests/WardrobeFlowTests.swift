@@ -281,14 +281,34 @@ final class WardrobeFlowTests: XCTestCase {
         XCTAssertEqual(title.frame.minY, top, accuracy: 1)
     }
 
+    /// Cercato e aperto un capo, al ritorno la tastiera non si riapre da sola: coprirebbe le tab.
+    func testTornandoDalDettaglioLaTastieraRestaChiusa() {
+        let app = launch(language: "it")
+        addItem(app, name: "Maglione", category: "tops")
+        let search = app.textFields["wardrobe-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("magl")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        cards(app).firstMatch.tap()
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 10))
+        back.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        RunLoop.current.run(until: Date().addingTimeInterval(2))
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "la tastiera si è riaperta")
+        XCTAssertEqual(search.value as? String, "magl", "la ricerca resta")
+        XCTAssertTrue(tab(app, "Outfit").isHittable)
+    }
+
     func testFiltriERicerca() {
         let app = launch(language: "it")
         addItem(app, name: "Giacca", category: "outerwear")
         addItem(app, name: "Scarpe", category: "shoes")
         XCTAssertTrue(waitForCount(cards(app), 2))
-        app.buttons["filter-shoes"].tap()
+        reachSideways(app, app.buttons["filter-shoes"]).tap()
         XCTAssertTrue(waitForCount(cards(app), 1))
-        app.buttons["filter-all"].tap()
+        reachSideways(app, app.buttons["filter-all"]).tap()
         XCTAssertTrue(waitForCount(cards(app), 2))
         let search = app.textFields["wardrobe-search"]
         search.tap()
@@ -405,7 +425,7 @@ final class WardrobeFlowTests: XCTestCase {
         XCTAssertTrue(waitForCount(cards(app), 2))
         let chip = app.buttons["Mare"]
         XCTAssertTrue(chip.waitForExistence(timeout: 3))
-        chip.tap()
+        reachSideways(app, chip).tap()
         XCTAssertTrue(waitForCount(cards(app), 1))
         cards(app).firstMatch.tap()
         XCTAssertTrue(anyText(app, "Mare").waitForExistence(timeout: 3))
@@ -462,7 +482,7 @@ final class WardrobeFlowTests: XCTestCase {
         addItemInNewCategory(app, item: "Costume", category: "Mare")
         let chip = app.buttons["Mare"]
         XCTAssertTrue(chip.waitForExistence(timeout: 5))
-        chip.press(forDuration: 1.2)
+        reachSideways(app, chip).press(forDuration: 1.2)
         let delete = app.buttons["Elimina categoria"]
         XCTAssertTrue(delete.waitForExistence(timeout: 3))
         delete.tap()
@@ -477,7 +497,7 @@ final class WardrobeFlowTests: XCTestCase {
         remove.tap()
         app.alerts.buttons["Elimina"].tap()
         XCTAssertTrue(chip.waitForExistence(timeout: 5))
-        chip.press(forDuration: 1.2)
+        reachSideways(app, chip).press(forDuration: 1.2)
         XCTAssertTrue(delete.waitForExistence(timeout: 3))
         delete.tap()
         XCTAssertTrue(waitForDisappearance(of: chip))

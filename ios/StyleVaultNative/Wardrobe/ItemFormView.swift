@@ -126,8 +126,9 @@ struct ItemFormView: View {
     // MARK: Sorgente
 
     private var sourcePicker: some View {
-        // Con il testo al massimo i due tasti affiancati spezzavano «Foto» a metà: lì vanno uno sotto l'altro
-        AdaptiveRow(spacing: 8) {
+        // Con il testo al massimo i due tasti affiancati spezzavano «Foto» a metà: lì vanno uno sotto l'altro.
+        // `AdaptiveRow` non basta: le etichette larghe quanto il tasto vanno a capo e la riga risulta «stare».
+        AccessibleRow(spacing: 8, alignment: .center) {
             sourceButton("addItem.photo", icon: "camera", isSelected: !model.showsLink, id: "mode-photo") {
                 model.showsLink = false
             }

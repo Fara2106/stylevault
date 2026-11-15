@@ -148,7 +148,8 @@ struct OutfitCardView: View {
     }
 
     private var wearActions: some View {
-        AdaptiveRow(spacing: 8) {
+        // Etichette larghe quanto il tasto: con le misure grandi vanno in colonna, mai spezzate a metà parola.
+        AccessibleRow(spacing: 8, alignment: .center) {
             Button(action: onSave) {
                 Label(saved ? "outfit.saved" : "common.save", systemImage: saved ? "checkmark" : "heart")
             }

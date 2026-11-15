@@ -31,6 +31,9 @@ struct WardrobeView: View {
     @State private var filter = WardrobeFilter()
     @State private var isCategoryInUse = false
     @FocusState private var isSearching: Bool
+    /// Il capo aperto. Si apre dopo aver chiuso la tastiera della ricerca: se resta aperta durante il passaggio,
+    /// al ritorno il sistema la riapre e copre le tab (iOS 18 e 27).
+    @State private var openItem: UUID?
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var saveFailed = false
@@ -54,6 +57,7 @@ struct WardrobeView: View {
                 .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
+            .navigationDestination(item: $openItem) { ItemDetailView(itemID: $0) }
             .background(Palette.bg)
             // Su iPad le tab stanno nella fascia della barra: nasconderla fa salire la pagina sotto di loro
             // quando si torna dal dettaglio.
@@ -160,8 +164,12 @@ struct WardrobeView: View {
     private func card(for item: Item) -> some View {
         // Il cuore sta sopra il link e non dentro: non deve aprire il dettaglio.
         ZStack(alignment: .topTrailing) {
-            NavigationLink {
-                ItemDetailView(itemID: item.id)
+            Button {
+                // Prima la tastiera si chiude, poi si parte. Su iOS 18 il fuoco può risultare spento con la tastiera aperta:
+                // la si chiude anche dal sistema.
+                isSearching = false
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                DispatchQueue.main.async { openItem = item.id }
             } label: {
                 ItemCard(name: item.name, brand: item.brand, colors: item.colors, photo: item.shownPhoto)
             }

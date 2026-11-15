@@ -23,6 +23,38 @@ inglese come lingua di riserva, avviso «Non salvato»).
   verticale e giro chiaro si erano fermati lì, con «Scegli una categoria» in rosso).
 - **Non verificato nel giro 22:** Duo, i giri sui due SE (scaduti sotto carico), iPad verticale (tocco perso) e
   orizzontale, testo al massimo (AX5), suite su iOS 18.2, regioni e testi lunghi. Da rifare con `round-22d.sh` più iPad.
+- (14/11 sera) Rifatte con `round-22e.sh` mentre Lorenzo provava la 13 con Mary. **Difetto trovato con il testo al massimo
+  (AX5), dentro la build 13:** nel modulo Aggiungi il tasto «Foto» va ancora a capo a metà parola («Fot / o»).
+  `AdaptiveRow` (`ViewThatFits`) non basta quando le etichette sono larghe quanto il tasto: vanno a capo e la riga «sta».
+  **Corretto** (non in nessuna build): `AccessibleRow` nel modulo (Foto/Link), nella scheda Outfit (Salva / Lo indosso) e nel
+  Prompt AI (link a ChatGPT/Gemini). Il resto dei fallimenti era dello strumento o del carico (Mac a 190-360): Duo, runner
+  bloccato in preparazione; SE iOS 18.2, la stessa chiusura dentro `XCTAutomationSupport` già nota (3 volte oggi); iPad e SE,
+  tempi scaduti. Riparte tutto da zero come **giro 23** (`round-23.sh`, AX5 per primo). Il giro temporaneo ora scorre fino
+  alla categoria anche quando con il testo al massimo occupa più di uno schermo, e fotografa se non riesce a sceglierla.
+- (15/11 notte) **Giro 23** (`round-23.sh`, 19:16-01:42): la correzione di «Foto» funziona (AX5: Foto e Link uno sotto
+  l'altro, interi). Passati: pacchetti, suite iPhone, giri chiaro/scuro/inglese, realistica ×5, distratto, testo grande, contrasto,
+  audit scuro, Duo, SE iOS 27 (normale e testo grande, punti delicati), iPad suite e giri verticale e orizzontale, misure.
+  **Secondo difetto trovato** (c'è anche nella build 13, non nel giro 20 del 13/11): cercato e aperto un capo, al ritorno la
+  tastiera della ricerca si riapre da sola e copre le tab (prove regioni e testi lunghi). **Corretto** in `WardrobeView`: il
+  dettaglio si apre con `navigationDestination(item:)` dopo aver chiuso la tastiera (prima prova con `onDisappear` e poi con un
+  tocco simultaneo: su iOS 18 non bastavano). Test nuovo `testTornandoDalDettaglioLaTastieraRestaChiusa`.
+  Sistemati i test (l'app no): su iOS 18 la riga dei filtri va trascinata (`reachSideways`); l'attesa del foglio che si chiude
+  passa da 4 a 10 s; nella segnalazione il cursore va in fondo prima di cancellare (sull'SE finiva all'inizio, l'email restava e
+  «Invia» era giustamente spento); nel giro temporaneo la categoria si tocca solo quando sta al centro (sotto la barra in alto il
+  tocco andava alla barra). SE iOS 18.2: ancora la chiusura dentro `XCTAutomationSupport` (3 rapporti il 15/11).
+- (15/11 mattina) La prima versione della correzione (tocco simultaneo) passava su iOS 27 ma non su iOS 18, dove il fuoco
+  risulta spento con la tastiera aperta: ora il tocco sul capo chiude la tastiera anche dal sistema
+  (`resignFirstResponder`) e apre il dettaglio al giro dopo. Test mirati verdi su iPhone 18 Pro (Guardaroba e flusso completo,
+  32 su 32, più il salvataggio non riuscito rifatto da solo), SE iOS 18.2 e SE iOS 27. Il test della segnalazione ora scrive
+  l'email in fondo e la toglie senza ritoccare il campo, e trascina da altezze diverse per non cadere sul campo. Parte il
+  **giro 24** da zero (`round-24.sh`).
+- (15/11, 11:50, al momento del commit chiesto da Lorenzo con «Ok fai il commit») Giro 24 **ancora in corso** (Mac a carico
+  345). Già verde: pacchetti; AX5 (Foto e Link interi); iPhone 18 Pro chiaro, scuro, inglese, testo grande e testo grande in
+  inglese, contrasto; realistica in tutte le varianti; audit chiaro e scuro (stessi avvisi noti); interruzioni; regioni e testi
+  lunghi interi (temperature lette: 12°, e 54° con i Fahrenheit), cioè la correzione della tastiera nel giro vero; SE iOS 27
+  testo grande e punti delicati; iPad suite. Falliti, da guardare e rifare da soli: suite iPhone `testFiltriERicerca` (attesa
+  del foglio), distratto «Salva o condividi», Duo (tempo scaduto), SE iOS 27 chiaro e `testCinqueTabEFoglioAggiungi`, iPad
+  verticale. Mancano: iPad orizzontale, SE iOS 18.2 (giri e suite), misure. Nessuna build con queste correzioni.
 
 ## Novità 2026-11-06 (notte) — Bozza completa per Mary
 

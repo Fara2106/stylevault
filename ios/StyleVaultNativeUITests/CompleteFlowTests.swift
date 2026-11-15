@@ -11,11 +11,15 @@ final class CompleteFlowTests: XCTestCase {
 
     private func reveal(_ app: XCUIApplication, _ id: String) -> XCUIElement {
         let target = element(app, id)
-        for _ in 0..<10 where !(target.exists && target.isHittable) {
-            // Con la tastiera aperta, sugli schermi piccoli, il centro dello schermo sono i tasti: si trascina dall'alto
+        // Con la tastiera aperta, sugli schermi piccoli, il centro dello schermo sono i tasti: si trascina dall'alto.
+        // Se il punto di partenza cade sul campo del messaggio (iPhone SE con iOS 18) il trascinamento sposta il cursore
+        // invece di scorrere: ogni tentativo parte da un'altezza diversa.
+        let starts: [CGFloat] = [0.30, 0.30, 0.20, 0.40, 0.17, 0.45, 0.30, 0.20, 0.40, 0.30]
+        for attempt in 0..<10 where !(target.exists && target.isHittable) {
             if app.keyboards.firstMatch.exists {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.30))
-                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)))
+                let y = starts[attempt]
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: max(y - 0.22, 0.06))))
             } else {
                 app.swipeUp()
             }
@@ -70,14 +74,14 @@ final class CompleteFlowTests: XCTestCase {
         XCTAssertTrue(element(app, "feedback-warning").waitForExistence(timeout: 30))
         let field = element(app, "feedback-message")
         field.tap()
-        field.typeText("Scrivimi a prova@esempio.it per favore")
+        // L'email sta in fondo: si toglie cancellando dal cursore, che resta lì, senza ritoccare il campo
+        // (sugli schermi piccoli un tocco sposta il cursore all'inizio o, su iOS 18, finisce sul tasto Indietro).
+        let sensitive = " Scrivimi a prova@esempio.it"
+        field.typeText("Il calendario non si apre." + sensitive)
         XCTAssertTrue(element(app, "feedback-sensitive").waitForExistence(timeout: 30))
         XCTAssertFalse(reveal(app, "feedback-send").isEnabled)
-        app.swipeDown()
-        app.swipeDown()
-        field.tap()
-        field.typeText(XCUIKeyboardKey.delete.rawValue.padding(toLength: 40, withPad: XCUIKeyboardKey.delete.rawValue, startingAt: 0))
-        field.typeText("Il calendario non si apre")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: sensitive.count))
+        XCTAssertTrue(waitForDisappearance(of: element(app, "feedback-sensitive")), "l'avviso sparisce tolta l'email")
         let send = reveal(app, "feedback-send")
         send.tap()
         XCTAssertTrue(element(app, "feedback-sent").waitForExistence(timeout: 30))

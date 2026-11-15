@@ -40,9 +40,24 @@ extension XCTestCase {
         return element
     }
 
+    /// La riga dei filtri scorre di lato. Su iOS 18 il test non la fa scorrere da solo verso un tasto fuori schermo
+    /// («failed to compute hit point»): si trascina la riga, come farebbe chi usa l'app.
+    @discardableResult func reachSideways(_ app: XCUIApplication, _ chip: XCUIElement) -> XCUIElement {
+        _ = chip.waitForExistence(timeout: 5)
+        // Solo il riquadro: su iOS 18 chiedere se un tasto fuori schermo è toccabile fa fallire il test.
+        for _ in 0..<6 where !(chip.frame.minX >= 0 && chip.frame.maxX <= app.frame.maxX) {
+            let y = chip.frame.midY / app.frame.height
+            let leftward = chip.frame.minX > app.frame.midX
+            app.coordinate(withNormalizedOffset: CGVector(dx: leftward ? 0.8 : 0.2, dy: y))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: leftward ? 0.3 : 0.7, dy: y)))
+        }
+        return chip
+    }
+
     func waitForDisappearance(of element: XCUIElement) -> Bool {
         let p = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
-        let gone = XCTWaiter().wait(for: [p], timeout: 4) == .completed
+        // Sull'iPhone SE sotto carico il foglio ci mette più di 4 secondi a chiudersi.
+        let gone = XCTWaiter().wait(for: [p], timeout: 10) == .completed
         if !gone {
             // Senza la schermata un fallimento raro non si può spiegare dopo.
             let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
